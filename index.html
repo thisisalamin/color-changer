@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sticky Color Picker</title>
+<style>
+:root {
+    --main-bg-color: #ffd300; /* default yellow */
+}
+
+/* Demo page background using selected color */
+body {
+    margin: 0;
+    font-family: sans-serif;
+    background-color: var(--main-bg-color);
+    transition: background-color 0.3s ease;
+}
+
+/* Sticky Color Picker Container */
+.color-picker {
+    position: fixed;
+    top: 40%;
+    right: -40px; /* Keep this position always */
+    transform: translateY(-50%);
+    display: flex;
+    transition: right 0.3s ease;
+    z-index: 999999;
+    overflow: visible; /* Allow text to show outside */
+}
+
+/* Vertical Label (Before Hover) */
+.picker-label {
+    writing-mode: sideways-lr;
+    text-align: center;
+    padding: 5px;
+    color: #555;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* Color Options Wrapper */
+.picker-options {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* Color Option Boxes */
+.picker-options span {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    margin: 6px 0;
+    cursor: pointer;
+    transition: all 0.28s cubic-bezier(.2,.9,.2,1); /* smooth and snappy */
+    z-index: 1;
+}
+
+/* Hide label when hovering any color box */
+.picker-options span:hover ~ .picker-label,
+.picker-options:hover ~ .picker-label {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s cubic-bezier(.2,.9,.2,1);
+}
+
+/* Invisible hover buffer to prevent blinking when moving into label/text area */
+.picker-options span::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: -80px; /* reduced from -120px */
+    right: -8px;
+    bottom: -8px;
+    background: transparent;
+    pointer-events: auto; /* allow this area to keep hover on the span */
+    z-index: 2;
+}
+
+/* Gray out all boxes when any box (or its buffer) is hovered */
+.picker-options:hover span {
+    opacity: 0.35;
+    filter: grayscale(70%);
+}
+
+/* Hovered box: keep fully visible and slide left into view smoothly */
+.picker-options span:hover {
+    opacity: 1;
+    filter: grayscale(0%);
+    transform: translateX(-25px) scale(1.06); /* reduced from -25px */
+    z-index: 30;
+}
+
+/* Hide text initially */
+.picker-options span::after {
+    content: attr(data-color-name);
+    position: absolute;
+    top: 50%;
+    left: -50px; /* reduced from -90px */
+    transform: translateY(-50%);
+    white-space: nowrap;
+    opacity: 0;
+    transition: all 0.28s cubic-bezier(.2,.9,.2,1);
+    color: #444;
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    pointer-events: none; /* text won't steal hover */
+}
+
+/* Show text on hover */
+.picker-options span:hover::after {
+    left: -40px; /* reduced from -95px */
+    opacity: 1;
+}
+</style>
+</head>
+<body>
+
+<div class="color-picker">
+    <div class="picker-label">Change Colour</div>
+    <div class="picker-options">
+        <span data-color="#ffd300" data-color-name="Gelb" style="background-color:#ffd300;"></span>
+        <span data-color="#C41201" data-color-name="Rot" style="background-color:#C41201;"></span>
+        <span data-color="#237B36" data-color-name="Grün" style="background-color:#237B36;"></span>
+        <span data-color="#0065B4" data-color-name="Blau" style="background-color:#0065B4;"></span>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const colorButtons = Array.from(document.querySelectorAll('.picker-options span'));
+    const pickerLabel = document.querySelector('.picker-label');
+
+    // color change handler
+    colorButtons.forEach(btn => {
+        btn.addEventListener('click', function () {
+            const selectedColor = this.getAttribute('data-color');
+            if (selectedColor) {
+                document.documentElement.style.setProperty('--main-bg-color', selectedColor);
+            }
+        });
+
+        // Hide label on hover
+        btn.addEventListener('mouseenter', function () {
+            if (pickerLabel) pickerLabel.style.opacity = '0';
+        });
+        btn.addEventListener('mouseleave', function () {
+            if (pickerLabel) pickerLabel.style.opacity = '1';
+        });
+    });
+
+    // Handle sliding out only on label hover (fallback for :has() support)
+    pickerLabel.addEventListener("mouseenter", function() {
+        colorPicker.classList.add("slide-out");
+    });
+
+    pickerLabel.addEventListener("mouseleave", function() {
+        // Only hide if not hovering over the options
+        if (!colorPicker.matches(':hover')) {
+            colorPicker.classList.remove("slide-out");
+        }
+    });
+
+    colorPicker.addEventListener("mouseleave", function() {
+        colorPicker.classList.remove("slide-out");
+    });
+});
+</script>
+
+</body>
+</html>
